@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Peekaboo – flashcards that peek back</title>
-<link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600;700&family=Quicksand:wght@500;600;700&family=Caveat:wght@600&family=Special+Elite&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#241040;--paper:#341b58;--ink:#fff0f8;--muted:#c9aee6;--star:#ffffff55;--pink:#ff8fc7;--red:#e0283e;--lilac:#d4c1ff;--glow:#ffe9a8;--pl:#2a1245;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 :root[data-theme="light"]{--bg:#ffe3f1;--paper:#fff;--ink:#3a1257;--muted:#8a5fa6;--star:#ff8fc766;color-scheme:light}
@@ -88,13 +88,46 @@ textarea{resize:vertical;min-height:60px}
 .authbox{max-width:420px;margin:40px auto 0;text-align:center}
 .authbox input{margin-bottom:12px}.authbox .btn{width:100%;padding:13px}
 #msg{min-height:22px;color:var(--pink);font-size:14px;margin-bottom:8px}
+.tools{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:20;display:flex;gap:8px}
+.tools .tg{position:static;width:42px;height:42px;font-size:19px}
+.pcard{background:var(--fc,#fff7fc);text-align:var(--ta,center)}
+.pcard .ans{background:var(--bc,#ffe3f1)}
+.qs{font-family:var(--ff,'DynaPuff'),sans-serif;font-size:calc(clamp(22px,4.6vw,32px)*var(--fs,1))}
+.at{font-family:var(--ff,'Quicksand'),sans-serif;font-size:calc(clamp(19px,3.8vw,26px)*var(--fs,1))}
+.ci{display:block;max-width:100%;max-height:170px;margin:12px auto 0;border-radius:14px}
+.pcard mark,.qbox mark{background:#ffe9a8;color:var(--pl);padding:0 4px;border-radius:5px}
+.c-pink{color:#e0408a}.c-red{color:#d6192f}.c-violet{color:#7c4dff}.c-green{color:#1f9d63}
+.stk{position:absolute;top:-16px;right:-8px;font-size:34px;z-index:4;transform:rotate(12deg);pointer-events:none}
+.pcard[data-cur=pink] .cur{background:repeating-linear-gradient(90deg,#e0558f 0 12px,#ff7fb5 12px 26px,#ff9fc8 26px 32px)}
+.pcard[data-cur=night] .cur{background:radial-gradient(#fff9 1.5px,transparent 2px) 0 0/22px 22px,repeating-linear-gradient(90deg,#2a1560 0 12px,#4527a0 12px 26px,#5e35b1 26px 32px)}
+.pcard[data-cur=dots] .cur{background:radial-gradient(#fff 3.5px,transparent 4px) 0 0/20px 20px,#e0283e}
+.m-sleepy .eye::after{content:'';position:absolute;left:0;right:0;top:0;height:52%;background:#a98bd8}
+.m-sleepy .pupil{margin-top:8px}
+.m-sparkle .pupil{background:#ff3d7f;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.m-cat{position:relative}.m-cat::before,.m-cat::after{content:'';position:absolute;top:-16px;border:16px solid transparent;border-bottom:26px solid var(--pink)}.m-cat::before{left:-4px;transform:rotate(-14deg)}.m-cat::after{right:-4px;transform:rotate(14deg)}
+html[data-bg=sunset] body{background:radial-gradient(var(--star) 1.2px,transparent 1.8px) 0 0/80px 80px,linear-gradient(#2a1245,#7a2a5a 65%,#d9486a) fixed}
+html[data-bg=cotton]{--ink:#3a1257;--muted:#8a5fa6;--paper:#fff;--star:#ffffffaa}
+html[data-bg=cotton] body{background:radial-gradient(var(--star) 1.5px,transparent 2px) 0 0/60px 60px,linear-gradient(#ffd6ec,#d9c8ff) fixed}
+html[data-bg=plain] body{background:var(--bg)}
+.lk{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);font-weight:700}
+.lk select{width:100%;border:2px solid rgba(255,255,255,.16);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px;font:inherit}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.sws{display:flex;gap:8px;flex-wrap:wrap}
+.swb{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}.swb.on{border-color:var(--glow)}
+.tb{position:sticky;top:64px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;background:var(--paper);padding:8px 0;margin-bottom:10px;align-items:center}
+.tb button{min-width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:var(--bg);color:var(--ink);cursor:pointer;font:700 15px Quicksand,sans-serif}
+.tb .cd{width:26px;min-width:26px;height:26px;border-radius:50%;border:0}
+.cc{margin-bottom:18px;padding-bottom:14px;border-bottom:2px dashed rgba(255,255,255,.12)}
+.cbtn{display:grid;grid-template-columns:1fr 1fr;gap:4px}.cbtn .btn{padding:4px 9px}
+.imgs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.imgs label{cursor:pointer}.th{height:34px;border-radius:8px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:700}.chk input{width:auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.sign{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <button class="logo" data-act="home" aria-label="Peekaboo home"><span class="eyes"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span><span>Peek<b>aboo</b></span></button>
-  <button id="tg" class="tg" data-act="theme" aria-label="Switch between light and dark mode"></button>
+  <div class="tools"><button class="tg" data-act="bg" aria-label="Change background" title="Change background">🎨</button><button id="snd" class="tg" data-act="snd" aria-label="Sound on or off"></button><button id="tg" class="tg" data-act="theme" aria-label="Switch between light and dark mode"></button></div>
 </header>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -120,7 +153,7 @@ async function enter(ses){
  user=ses.user;
  try{const{data,error}=await sb.from('user_data').select('data').eq('user_id',user.id).maybeSingle();if(error)throw error;
   if(data&&data.data&&data.data.decks)D=data.data;else push()}catch(e){toast('Could not load your decks')}
- setTheme(D.theme==='light'?'light':'dark');V={view:'home'};render();
+ setTheme(D.theme==='light'?'light':'dark');applyBg();sndIcon();V={view:'home'};render();
 }
 function auth(){
  const up=V.up;
@@ -128,6 +161,21 @@ function auth(){
 }
 function setTheme(t){D.theme=t;document.documentElement.dataset.theme=t;const b=document.getElementById('tg');if(b){b.textContent=t==='light'?'🌙':'☀️';b.title=t==='light'?'Switch to dark mode':'Switch to light mode'}save()}
 setTheme(D.theme==='light'?'light':'dark');
+let lastTA=null;
+const FONTS={cute:"'DynaPuff'",clean:"'Quicksand'",hand:"'Caveat'",type:"'Special Elite'",elegant:"'Playfair Display'"},SIZES={s:.8,m:1,l:1.25,xl:1.6},BGS=['night','sunset','cotton','plain'];
+const ST=d=>Object.assign({font:'cute',size:'m',align:'center',front:'#fff7fc',back:'#ffe3f1',curtain:'red',mascot:'round',tk:'',sticker:'',shuffle:true,rev:false},(d&&d.st)||{});
+const fmt=t=>esc(t||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\[\[(pink|red|violet|green):(.+?)\]\]/g,'<span class="c-$1">$2</span>').replace(/\n/g,'<br>');
+const plain=t=>String(t).replace(/\[\[\w+:|\]\]|\*\*|__|==|\*/g,'');
+function applyBg(){document.documentElement.dataset.bg=D.bg||'night'}
+function nextBg(){D.bg=BGS[(BGS.indexOf(D.bg||'night')+1)%4];applyBg();save();toast('Background: '+({night:'night sky',sunset:'sunset',cotton:'cotton candy',plain:'plain'})[D.bg])}
+function sndIcon(){const b=$('#snd');if(b)b.textContent=D.mute?'🔇':'🔊'}
+applyBg();sndIcon();
+let ac;const au=()=>D.mute?null:(ac=ac||new(window.AudioContext||window.webkitAudioContext)());
+function swoosh(){try{const a=au();if(!a)return;const n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*.5,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);n.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(400,a.currentTime);f.frequency.exponentialRampToValueAtTime(2500,a.currentTime+.5);const g=a.createGain();g.gain.value=.15;n.connect(f);f.connect(g);g.connect(a.destination);n.start()}catch(e){}}
+function chime(){try{const a=au();if(!a)return;[784,1175].forEach((fr,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.12;o.frequency.value=fr;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.6)})}catch(e){}}
+function cardHTML(c,d,on,act){const st=ST(d),r=st.rev,q=r?c.a:c.q,a=r?c.q:c.a,qi=r?c.img2:c.img,ai=r?c.img:c.img2,fs=(SIZES[st.size]||1)*(st.font==='hand'?1.3:1);
+ return `<button class="pcard ${on?'on':''}" data-act="${act}" data-cur="${st.curtain}" style="--ff:${FONTS[st.font]||FONTS.cute};--fs:${fs};--ta:${st.align};--fc:${st.front};--bc:${st.back}" aria-label="Open the curtains">${st.sticker?`<span class="stk">${st.sticker}</span>`:''}<span class="qs">${fmt(q)}${qi?`<img class="ci" src="${qi}" alt="">`:''}</span><span class="ans"><span class="at">${fmt(a)}${ai?`<img class="ci" src="${ai}" alt="">`:''}</span><span class="cur l"></span><span class="cur r"></span><span class="hint">tap to open the curtains</span></span></button>`}
+function prev(){const d=deck(),b=$('#pv');if(!d||!b)return;b.innerHTML=cardHTML(d.cards[V.pi||0]||mk('Your question','Your answer'),d,V.po,'pvflip')}
 let V={view:'home'},sess=null;
 const deck=()=>D.decks.find(d=>d.id===V.id);
 const mastered=d=>d.cards.filter(c=>c.box>=3).length;
@@ -144,23 +192,23 @@ function home(){
  app.innerHTML=`<section class="hero"><div class="sign"><small>now showing</small><h1>Pick a deck and peek!</h1></div><p>Flashcards that keep the answer behind the curtain until you peek.</p>
  <div class="chips"><span class="chip">🔥 ${D.streak} day streak</span><span class="chip">🃏 ${total} cards</span><span class="chip">⭐ ${m} mastered</span></div></section>
  <div class="top"><h2>Your tickets 🎟️</h2><div class="row"><button class="btn ghost sm" data-act="import">Import</button><button class="btn ghost sm" data-act="export">Export</button>${sb?(user?'<button class="btn ghost sm" data-act="logout">Log out</button>':'<button class="btn ghost sm" data-act="login">Log in</button>'):''}</div></div>
- <div class="grid">${D.decks.map(d=>{const p=d.cards.length?Math.round(mastered(d)/d.cards.length*100):0;return `<article class="deck"><div class="emoji">${esc(d.emoji)}</div><h3>${esc(d.name)}</h3><div class="meta">${d.cards.length} cards · ${p}% mastered</div><div class="bar"><i style="width:${p}%"></i></div>
+ <div class="grid">${D.decks.map(d=>{const p=d.cards.length?Math.round(mastered(d)/d.cards.length*100):0;return `<article class="deck" style="${ST(d).tk?'--t:'+ST(d).tk:''}"><div class="emoji">${esc(d.emoji)}</div><h3>${esc(d.name)}</h3><div class="meta">${d.cards.length} cards · ${p}% mastered</div><div class="bar"><i style="width:${p}%"></i></div>
  <div class="row"><button class="btn sm" data-act="study" data-id="${d.id}">Study</button><button class="btn ghost sm" data-act="quiz" data-id="${d.id}">Quiz</button><button class="btn ghost sm" data-act="edit" data-id="${d.id}">Edit</button></div></article>`}).join('')}
  <button class="add" data-act="new">+ New ticket</button></div>`;
 }
 function study(){
  const d=deck();
- if(!sess||sess.id!==d.id){let q=d.cards.filter(c=>c.box<3);if(!q.length)q=d.cards;sess={id:d.id,q:shuffle(q).map(c=>c.id),i:0,total:0,again:0,flip:false,n:0};sess.total=sess.q.length}
+ if(!sess||sess.id!==d.id){let q=d.cards.filter(c=>c.box<3);if(!q.length)q=d.cards;sess={id:d.id,q:(ST(d).shuffle?shuffle(q):q).map(c=>c.id),i:0,total:0,again:0,flip:false,n:0};sess.total=sess.q.length}
  if(!d.cards.length){app.innerHTML=`<button class="back-link" data-act="home">← Decks</button><div class="done"><div class="big">🫣</div><h2>No cards yet</h2><p class="note">Add a few cards to start peeking.</p><button class="btn" data-act="edit" data-id="${d.id}">Add cards</button></div>`;return}
  if(sess.i>=sess.q.length){finish(d);return}
  const c=d.cards.find(x=>x.id===sess.q[sess.i]),pct=Math.round(sess.n/sess.total*100);
  app.innerHTML=`<button class="back-link" data-act="home">← Decks</button><div class="stage"><div class="prog"><small><span>${esc(d.emoji)} ${esc(d.name)}</span><span>${sess.n} of ${sess.total} got it</span></small><div class="bar"><i style="width:${pct}%"></i></div></div>
- <div class="peek">${eyes}</div>
- <button class="pcard ${sess.flip?'on':''}" data-act="flip" aria-label="Open the curtains"><span class="qs">${esc(c.q)}</span><span class="ans"><span class="at">${esc(c.a)}</span><span class="cur l"></span><span class="cur r"></span><span class="hint">tap to open the curtains</span></span></button>
+ <div class="peek m-${ST(d).mascot}">${eyes}</div>
+ ${cardHTML(c,d,sess.flip,'flip')}
  <div class="row" style="${sess.flip?'':'visibility:hidden'}"><button class="btn red" data-act="again">Show me again</button><button class="btn" data-act="got">Got it</button></div>
  <div class="note">Space flips · ← again · → got it</div></div>`;
 }
-function finish(d){
+function finish(d){chime();
  const today=new Date().toDateString();
  if(D.last!==today){const y=new Date(Date.now()-864e5).toDateString();D.streak=D.last===y?D.streak+1:1;D.last=today;save()}
  app.innerHTML=`<div class="done"><div class="big">🎉</div><h1>Peekaboo, you did it!</h1><p class="note">${sess.total} cards done${sess.again?` · ${sess.again} needed another peek`:' with no repeats'}.<br>${mastered(d)} of ${d.cards.length} mastered · ${D.streak} day streak 🔥</p>
@@ -174,28 +222,50 @@ function quiz(){
  if(z.i>=z.q.length){app.innerHTML=`<div class="done"><div class="big">${z.score===z.q.length?'🏆':'💖'}</div><h1>${z.score} / ${z.q.length}</h1><p class="note">${z.score===z.q.length?'Perfect score!':'Nice work. Keep peeking!'}</p><div class="row" style="justify-content:center"><button class="btn" data-act="quiz" data-id="${d.id}">Play again</button><button class="btn ghost" data-act="home">Decks</button></div></div>`;return}
  const c=z.q[z.i];
  if(!z.opts)z.opts=shuffle([c.a,...shuffle([...new Set(d.cards.filter(x=>x.id!==c.id).map(x=>x.a))].filter(a=>a!==c.a)).slice(0,3)]);
- app.innerHTML=`<button class="back-link" data-act="home">← Decks</button><div class="stage"><div class="prog"><small><span>Question ${z.i+1} of ${z.q.length}</span><span>Score ${z.score}</span></small><div class="bar"><i style="width:${z.i/z.q.length*100}%"></i></div></div><div class="peek">${eyes}</div>
- <div class="qbox">${esc(c.q)}</div><div class="opts">${z.opts.map((o,i)=>`<button class="opt ${z.picked!==null?(o===c.a?'ok':(i===z.picked?'no':'')):''}" data-act="pick" data-i="${i}" ${z.picked!==null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+ app.innerHTML=`<button class="back-link" data-act="home">← Decks</button><div class="stage"><div class="prog"><small><span>Question ${z.i+1} of ${z.q.length}</span><span>Score ${z.score}</span></small><div class="bar"><i style="width:${z.i/z.q.length*100}%"></i></div></div><div class="peek m-${ST(d).mascot}">${eyes}</div>
+ <div class="qbox">${fmt(c.q)}</div><div class="opts">${z.opts.map((o,i)=>`<button class="opt ${z.picked!==null?(o===c.a?'ok':(i===z.picked?'no':'')):''}" data-act="pick" data-i="${i}" ${z.picked!==null?'disabled':''}>${esc(plain(o))}</button>`).join('')}</div>
  ${z.picked!==null?'<button class="btn" data-act="next">Next</button>':''}</div>`;
 }
 function edit(){
- const d=deck();
+ const d=deck(),st=ST(d);
+ const sel=(k,l,o)=>`<label class="lk">${l}<select data-st="${k}">${o.map(([v,t])=>`<option value="${v}" ${String(st[k])===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+ const sw=(k,l,a)=>`<div class="lk">${l}<div class="sws">${a.map(v=>`<button class="swb ${st[k]===v?'on':''}" style="background:${v||'conic-gradient(#ffb3d9,#d4c1ff,#ffc2c8,#ffb3d9)'}" data-act="sw" data-k="${k}" data-v="${v}" aria-label="Pick color"></button>`).join('')}</div></div>`;
+ const pal=['#fff7fc','#ffe3f1','#e9ddff','#ddf3ff','#e4ffe9','#fff3c4'];
  app.innerHTML=`<button class="back-link" data-act="home">← Decks</button><div class="top"><h2>Edit deck</h2><button class="btn red sm" data-act="del">Delete deck</button></div>
  <div class="panel"><div class="ce" style="grid-template-columns:80px 1fr"><input id="em" value="${esc(d.emoji)}" maxlength="4" aria-label="Emoji"><input id="nm" value="${esc(d.name)}" placeholder="Deck name" aria-label="Deck name"></div></div>
- <div class="panel"><h3 style="margin-bottom:12px">Cards (${d.cards.length})</h3><div id="cl">${d.cards.map((c,i)=>`<div class="ce"><textarea data-f="q" data-i="${i}" placeholder="Question">${esc(c.q)}</textarea><textarea data-f="a" data-i="${i}" placeholder="Answer">${esc(c.a)}</textarea><button class="btn ghost sm" data-act="rm" data-i="${i}" aria-label="Remove card">✕</button></div>`).join('')}</div><button class="btn" data-act="addc">+ Add card</button></div>
+ <div class="panel"><h3 style="margin-bottom:14px">Make it yours ✨</h3><div class="lgrid">
+ ${sel('font','Font',[['cute','Cute bubbly'],['clean','Clean modern'],['hand','Handwriting'],['type','Typewriter'],['elegant','Elegant serif']])}
+ ${sel('size','Text size',[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']])}
+ ${sel('align','Alignment',[['left','Left'],['center','Center'],['right','Right']])}
+ ${sel('curtain','Curtains',[['red','Red velvet'],['pink','Pink satin'],['night','Starry night'],['dots','Polka dots']])}
+ ${sel('mascot','Mascot eyes',[['round','Round'],['sleepy','Sleepy'],['sparkle','Sparkly'],['cat','Cat ears']])}
+ ${sel('sticker','Card sticker',[['','None'],['⭐','⭐ Star'],['💖','💖 Heart'],['🌙','🌙 Moon'],['🍓','🍓 Strawberry'],['✨','✨ Sparkles'],['🎀','🎀 Bow']])}
+ ${sw('front','Card color',pal)}${sw('back','Answer color',pal)}${sw('tk','Ticket color',['','#ffb3d9','#d4c1ff','#ffc2c8','#bfe9ff','#c9f7d5','#ffe9a8'])}
+ </div><div class="row" style="margin-top:16px"><label class="chk"><input type="checkbox" data-st="shuffle" ${st.shuffle?'checked':''}> Shuffle cards</label><label class="chk"><input type="checkbox" data-st="rev" ${st.rev?'checked':''}> Start from the answer</label></div></div>
+ <div class="panel"><h3 style="margin-bottom:12px">Preview</h3><div id="pv" class="stage" style="margin:0"></div><p class="note">Tap a card's text box below to preview it. Tap the preview to open the curtains.</p></div>
+ <div class="panel"><h3>Cards (${d.cards.length})</h3><div class="tb"><button data-fmt="**"><b>B</b></button><button data-fmt="*"><i>I</i></button><button data-fmt="__"><u>U</u></button><button data-fmt="==">🖍</button><button class="cd" data-col="pink" style="background:#e0408a" aria-label="Pink"></button><button class="cd" data-col="red" style="background:#d6192f" aria-label="Red"></button><button class="cd" data-col="violet" style="background:#7c4dff" aria-label="Violet"></button><button class="cd" data-col="green" style="background:#1f9d63" aria-label="Green"></button></div>
+ <div id="cl">${d.cards.map((c,i)=>`<div class="cc"><div class="ce"><textarea data-f="q" data-i="${i}" placeholder="Question">${esc(c.q)}</textarea><textarea data-f="a" data-i="${i}" placeholder="Answer">${esc(c.a)}</textarea><div class="cbtn"><button class="btn ghost sm" data-act="up" data-i="${i}" aria-label="Move up">▲</button><button class="btn ghost sm" data-act="down" data-i="${i}" aria-label="Move down">▼</button><button class="btn ghost sm" data-act="dup" data-i="${i}" aria-label="Duplicate">⧉</button><button class="btn ghost sm" data-act="rm" data-i="${i}" aria-label="Remove card">✕</button></div></div>
+ <div class="imgs"><label class="btn ghost sm">📷 question<input type="file" accept="image/*" hidden data-img="img" data-i="${i}"></label>${c.img?`<img class="th" src="${c.img}" alt=""><button class="btn ghost sm" data-act="rmimg" data-k="img" data-i="${i}">remove</button>`:''}<label class="btn ghost sm">📷 answer<input type="file" accept="image/*" hidden data-img="img2" data-i="${i}"></label>${c.img2?`<img class="th" src="${c.img2}" alt=""><button class="btn ghost sm" data-act="rmimg" data-k="img2" data-i="${i}">remove</button>`:''}</div></div>`).join('')}</div><button class="btn" data-act="addc">+ Add card</button></div>
  <div class="panel"><h3>Bulk add</h3><p class="note" style="text-align:left">One card per line, written as <b>question :: answer</b></p><textarea id="bulk" rows="4" placeholder="Capital of France :: Paris"></textarea><button class="btn ghost sm" style="margin-top:10px" data-act="bulk">Add these cards</button></div>`;
+ prev();
 }
 const pick=(el)=>el&&el.closest('[data-act]');
 document.addEventListener('click',e=>{
  const b=pick(e.target);if(!b)return;const a=b.dataset.act,d=V.id?deck():null;
  if(a==='home'){V={view:'home'};sess=null;render()}
- else if(a==='swap'){V.up=!V.up;render()}else if(a==='guest'){V={view:'home'};render()}else if(a==='login'){V={view:'auth'};render()}else if(a==='logout'){sb.auth.signOut().then(()=>location.reload())}
+ else if(a==='swap'){V.up=!V.up;render()}
+ else if(a==='bg'){nextBg()}else if(a==='snd'){D.mute=!D.mute;sndIcon();save()}
+ else if(a==='pvflip'){V.po=!V.po;const pc=document.querySelector('#pv .pcard');if(pc)pc.classList.toggle('on',V.po);if(V.po)swoosh()}
+ else if(a==='sw'){d.st=d.st||{};d.st[b.dataset.k]=b.dataset.v;save();edit()}
+ else if(a==='up'||a==='down'){const i=+b.dataset.i,j=a==='up'?i-1:i+1;if(j>=0&&j<d.cards.length){[d.cards[i],d.cards[j]]=[d.cards[j],d.cards[i]];save();edit()}}
+ else if(a==='dup'){d.cards.splice(+b.dataset.i+1,0,{...d.cards[+b.dataset.i],id:uid()});save();edit()}
+ else if(a==='rmimg'){delete d.cards[+b.dataset.i][b.dataset.k];save();edit()}else if(a==='guest'){V={view:'home'};render()}else if(a==='login'){V={view:'auth'};render()}else if(a==='logout'){sb.auth.signOut().then(()=>location.reload())}
  else if(a==='theme'){setTheme(D.theme==='light'?'dark':'light')}
  else if(a==='study'){V={view:'study',id:b.dataset.id};sess=null;render()}
  else if(a==='quiz'){V={view:'quiz',id:b.dataset.id};render()}
  else if(a==='edit'){V={view:'edit',id:b.dataset.id};sess=null;render()}
  else if(a==='new'){const n={id:uid(),name:'New deck',emoji:'✨',cards:[mk('','')]};D.decks.push(n);save();V={view:'edit',id:n.id};render()}
- else if(a==='flip'){sess.flip=!sess.flip;study()}
+ else if(a==='flip'){sess.flip=!sess.flip;if(sess.flip)swoosh();const pc=document.querySelector('.pcard');if(pc){pc.classList.toggle('on',sess.flip);const rw=document.querySelector('.stage>.row');if(rw)rw.style.visibility=sess.flip?'visible':'hidden'}}
  else if(a==='got'||a==='again'){const c=d.cards.find(x=>x.id===sess.q[sess.i]);
   if(a==='got'){c.box=Math.min(5,c.box+1);sess.n++}else{c.box=0;sess.again++;sess.q.push(c.id);sess.total=sess.total}
   sess.i++;sess.flip=false;save();study()}
@@ -212,7 +282,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const t=e.target,d=V.view==='edit'?deck():null;if(!d)return;
- if(t.id==='nm')d.name=t.value;else if(t.id==='em')d.emoji=t.value;else if(t.dataset.f)d.cards[+t.dataset.i][t.dataset.f]=t.value;save();
+ if(t.id==='nm')d.name=t.value;else if(t.id==='em')d.emoji=t.value;else if(t.dataset.f){d.cards[+t.dataset.i][t.dataset.f]=t.value;V.pi=+t.dataset.i;prev()}save();
 });
 document.addEventListener('keydown',e=>{
  if(V.view!=='study'||!sess||/INPUT|TEXTAREA/.test(e.target.tagName))return;
@@ -223,6 +293,18 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('mousemove',e=>{
  document.querySelectorAll('.eye').forEach(eye=>{const r=eye.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,a=Math.atan2(e.clientY-cy,e.clientX-cx),m=r.width*.22;
   eye.firstChild.style.transform=`translate(${Math.cos(a)*m}px,${Math.sin(a)*m}px)`})
+});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f){lastTA=t;V.pi=+t.dataset.i;prev()}});
+document.addEventListener('mousedown',e=>{if(e.target.closest('.tb'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('.tb button');if(!b)return;
+ if(!lastTA||!document.body.contains(lastTA)){toast('Tap a card text box first');return}
+ const s=lastTA.selectionStart,en=lastTA.selectionEnd,v=lastTA.value,x=v.slice(s,en)||'text',[o,c]=b.dataset.col?['[['+b.dataset.col+':',']]']:[b.dataset.fmt,b.dataset.fmt];
+ lastTA.value=v.slice(0,s)+o+x+c+v.slice(en);lastTA.dispatchEvent(new Event('input',{bubbles:true}));lastTA.focus();lastTA.setSelectionRange(s+o.length,s+o.length+x.length)});
+document.addEventListener('change',e=>{
+ const t=e.target,d=V.view==='edit'?deck():null;if(!d)return;
+ if(t.dataset.st){d.st=d.st||{};d.st[t.dataset.st]=t.type==='checkbox'?t.checked:t.value;save();prev()}
+ else if(t.dataset.img&&t.files[0]){const i=+t.dataset.i,k=t.dataset.img,im=new Image(),u=URL.createObjectURL(t.files[0]);
+  im.onload=()=>{const sc=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);d.cards[i][k]=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(u);save();edit()};im.src=u}
 });
 document.addEventListener('submit',async e=>{
  if(e.target.id!=='af')return;e.preventDefault();

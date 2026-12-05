@@ -114,7 +114,7 @@ const CFG={url:'https://prcezuhchzyqncqqoueq.supabase.co',key:'sb_publishable_pB
 let sb=null,user=null,timer;
 try{if(window.supabase&&CFG.url.startsWith('http'))sb=window.supabase.createClient(CFG.url,CFG.key)}catch(e){}
 const save=()=>{if(user){clearTimeout(timer);timer=setTimeout(push,700)}else{try{localStorage.setItem('peekaboo',JSON.stringify(D))}catch(e){}}};
-async function push(){try{const{error}=await sb.from('user_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()});if(error)throw error}catch(e){toast('Could not save, check your connection')}}
+async function push(){try{const{error}=await sb.from('user_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}catch(e){console.error(e);toast('Could not save: '+((e&&e.message)||'check your connection'),7000)}}
 async function enter(ses){
  if(!ses){user=null;V={view:'auth'};render();return}
  user=ses.user;
@@ -131,7 +131,7 @@ setTheme(D.theme==='light'?'light':'dark');
 let V={view:'home'},sess=null;
 const deck=()=>D.decks.find(d=>d.id===V.id);
 const mastered=d=>d.cards.filter(c=>c.box>=3).length;
-const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)};
+const toast=(m,ms=1800)=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)};
 const eyes='<span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span>';
 
 function render(){

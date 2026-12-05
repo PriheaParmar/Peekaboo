@@ -110,7 +110,7 @@ const SAMPLE=[
 let D={decks:SAMPLE,streak:0,last:'',theme:''};
 try{const s=JSON.parse(localStorage.getItem('peekaboo'));if(s&&s.decks)D=s}catch(e){}
 /* ---- ACCOUNTS: paste your Supabase details here (see setup.sql) ---- */
-const CFG={url:'https://prcezuhchzyqncqoueq.supabase.co',key:'sb_publishable_pBj4SMo5RNVT4ZfUShLL7w_kdAK9LIS'};
+const CFG={url:'https://prcezuhchzyqncqqoueq.supabase.co',key:'sb_publishable_pBj4SMo5RNVT4ZfUShLL7w_kdAK9LIS'};
 let sb=null,user=null,timer;
 try{if(window.supabase&&CFG.url.startsWith('http'))sb=window.supabase.createClient(CFG.url,CFG.key)}catch(e){}
 const save=()=>{if(user){clearTimeout(timer);timer=setTimeout(push,700)}else{try{localStorage.setItem('peekaboo',JSON.stringify(D))}catch(e){}}};

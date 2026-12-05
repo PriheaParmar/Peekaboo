@@ -103,8 +103,10 @@ textarea{resize:vertical;min-height:60px}
 .pcard[data-cur=dots] .cur{background:radial-gradient(#fff 3.5px,transparent 4px) 0 0/20px 20px,#e0283e}
 .m-sleepy .eye::after{content:'';position:absolute;left:0;right:0;top:0;height:52%;background:#a98bd8}
 .m-sleepy .pupil{margin-top:8px}
+.stage>.peek{margin-bottom:-34px}
+.qbox{position:relative;z-index:1}
 .m-sparkle .pupil{background:#ff3d7f;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.m-cat{position:relative}.m-cat::before,.m-cat::after{content:'';position:absolute;top:-16px;border:16px solid transparent;border-bottom:26px solid var(--pink)}.m-cat::before{left:-4px;transform:rotate(-14deg)}.m-cat::after{right:-4px;transform:rotate(14deg)}
+.m-cat{position:relative}.m-cat::before,.m-cat::after{content:'';position:absolute;top:-24px;border:14px solid transparent;border-bottom:24px solid var(--pink)}.m-cat::before{left:2px;transform:rotate(-18deg)}.m-cat::after{right:2px;transform:rotate(18deg)}
 html[data-bg=sunset] body{background:radial-gradient(var(--star) 1.2px,transparent 1.8px) 0 0/80px 80px,linear-gradient(#2a1245,#7a2a5a 65%,#d9486a) fixed}
 html[data-bg=cotton]{--ink:#3a1257;--muted:#8a5fa6;--paper:#fff;--star:#ffffffaa}
 html[data-bg=cotton] body{background:radial-gradient(var(--star) 1.5px,transparent 2px) 0 0/60px 60px,linear-gradient(#ffd6ec,#d9c8ff) fixed}
@@ -175,7 +177,7 @@ function swoosh(){try{const a=au();if(!a)return;const n=a.createBufferSource(),b
 function chime(){try{const a=au();if(!a)return;[784,1175].forEach((fr,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.12;o.frequency.value=fr;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.6)})}catch(e){}}
 function cardHTML(c,d,on,act){const st=ST(d),r=st.rev,q=r?c.a:c.q,a=r?c.q:c.a,qi=r?c.img2:c.img,ai=r?c.img:c.img2,fs=(SIZES[st.size]||1)*(st.font==='hand'?1.3:1);
  return `<button class="pcard ${on?'on':''}" data-act="${act}" data-cur="${st.curtain}" style="--ff:${FONTS[st.font]||FONTS.cute};--fs:${fs};--ta:${st.align};--fc:${st.front};--bc:${st.back}" aria-label="Open the curtains">${st.sticker?`<span class="stk">${st.sticker}</span>`:''}<span class="qs">${fmt(q)}${qi?`<img class="ci" src="${qi}" alt="">`:''}</span><span class="ans"><span class="at">${fmt(a)}${ai?`<img class="ci" src="${ai}" alt="">`:''}</span><span class="cur l"></span><span class="cur r"></span><span class="hint">tap to open the curtains</span></span></button>`}
-function prev(){const d=deck(),b=$('#pv');if(!d||!b)return;b.innerHTML=cardHTML(d.cards[V.pi||0]||mk('Your question','Your answer'),d,V.po,'pvflip')}
+function prev(){const d=deck(),b=$('#pv');if(!d||!b)return;b.innerHTML=`<div class="peek m-${ST(d).mascot}">${eyes}</div>`+cardHTML(d.cards[V.pi||0]||mk('Your question','Your answer'),d,V.po,'pvflip')}
 let V={view:'home'},sess=null;
 const deck=()=>D.decks.find(d=>d.id===V.id);
 const mastered=d=>d.cards.filter(c=>c.box>=3).length;
@@ -198,8 +200,8 @@ function home(){
 }
 function study(){
  const d=deck();
- if(!sess||sess.id!==d.id){let q=d.cards.filter(c=>c.box<3);if(!q.length)q=d.cards;sess={id:d.id,q:(ST(d).shuffle?shuffle(q):q).map(c=>c.id),i:0,total:0,again:0,flip:false,n:0};sess.total=sess.q.length}
- if(!d.cards.length){app.innerHTML=`<button class="back-link" data-act="home">← Decks</button><div class="done"><div class="big">🫣</div><h2>No cards yet</h2><p class="note">Add a few cards to start peeking.</p><button class="btn" data-act="edit" data-id="${d.id}">Add cards</button></div>`;return}
+ if(!sess||sess.id!==d.id){const ok=c=>(c.q||'').trim()||(c.a||'').trim();let q=d.cards.filter(c=>c.box<3&&ok(c));if(!q.length)q=d.cards.filter(ok);sess={id:d.id,q:(ST(d).shuffle?shuffle(q):q).map(c=>c.id),i:0,total:0,again:0,flip:false,n:0};sess.total=sess.q.length}
+ if(!sess.q.length){app.innerHTML=`<button class="back-link" data-act="home">← Decks</button><div class="done"><div class="big">🫣</div><h2>No cards yet</h2><p class="note">Add a few cards to start peeking.</p><button class="btn" data-act="edit" data-id="${d.id}">Add cards</button></div>`;return}
  if(sess.i>=sess.q.length){finish(d);return}
  const c=d.cards.find(x=>x.id===sess.q[sess.i]),pct=Math.round(sess.n/sess.total*100);
  app.innerHTML=`<button class="back-link" data-act="home">← Decks</button><div class="stage"><div class="prog"><small><span>${esc(d.emoji)} ${esc(d.name)}</span><span>${sess.n} of ${sess.total} got it</span></small><div class="bar"><i style="width:${pct}%"></i></div></div>
@@ -264,7 +266,7 @@ document.addEventListener('click',e=>{
  else if(a==='study'){V={view:'study',id:b.dataset.id};sess=null;render()}
  else if(a==='quiz'){V={view:'quiz',id:b.dataset.id};render()}
  else if(a==='edit'){V={view:'edit',id:b.dataset.id};sess=null;render()}
- else if(a==='new'){const n={id:uid(),name:'New deck',emoji:'✨',cards:[mk('','')]};D.decks.push(n);save();V={view:'edit',id:n.id};render()}
+ else if(a==='new'){const n={id:uid(),name:'New deck',emoji:'✨',cards:[]};D.decks.push(n);save();V={view:'edit',id:n.id};render()}
  else if(a==='flip'){sess.flip=!sess.flip;if(sess.flip)swoosh();const pc=document.querySelector('.pcard');if(pc){pc.classList.toggle('on',sess.flip);const rw=document.querySelector('.stage>.row');if(rw)rw.style.visibility=sess.flip?'visible':'hidden'}}
  else if(a==='got'||a==='again'){const c=d.cards.find(x=>x.id===sess.q[sess.i]);
   if(a==='got'){c.box=Math.min(5,c.box+1);sess.n++}else{c.box=0;sess.again++;sess.q.push(c.id);sess.total=sess.total}

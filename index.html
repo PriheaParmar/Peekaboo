@@ -123,6 +123,16 @@ html[data-bg=plain] body{background:var(--bg)}
 .cbtn{display:grid;grid-template-columns:1fr 1fr;gap:4px}.cbtn .btn{padding:4px 9px}
 .imgs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.imgs label{cursor:pointer}.th{height:34px;border-radius:8px}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:700}.chk input{width:auto}
+.lgrid .wide{grid-column:1/-1}
+.mpick{display:flex;gap:10px;flex-wrap:wrap}
+.mp{background:var(--bg);border:3px solid transparent;border-radius:16px;padding:28px 16px 10px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px;font:700 13px Quicksand,sans-serif}
+.mp.on{border-color:var(--glow)}
+.mp .peek{margin:0}.mp .eye{width:30px;height:30px;border-width:0}.mp .pupil{width:12px;height:12px;left:9px;top:9px}
+.mp .m-sleepy .pupil{margin-top:5px}
+.mp .m-cat::before,.mp .m-cat::after{top:-18px;border-width:10px;border-bottom-width:18px}
+.tb select{height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:var(--bg);color:var(--ink);font:700 13px Quicksand,sans-serif;padding:0 8px}
+.savebar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:10px;align-items:center;background:var(--paper);border:2px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 10px 8px 22px;box-shadow:0 10px 30px rgba(0,0,0,.4);margin-top:10px}
+.savebar .note{margin-right:auto;text-align:left}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.sign{animation:none}}
 </style>
 </head>
@@ -149,7 +159,7 @@ const CFG={url:'https://prcezuhchzyqncqqoueq.supabase.co',key:'sb_publishable_pB
 let sb=null,user=null,timer;
 try{if(window.supabase&&CFG.url.startsWith('http'))sb=window.supabase.createClient(CFG.url,CFG.key)}catch(e){}
 const save=()=>{if(user){clearTimeout(timer);timer=setTimeout(push,700)}else{try{localStorage.setItem('peekaboo',JSON.stringify(D))}catch(e){}}};
-async function push(){try{const{error}=await sb.from('user_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}catch(e){console.error(e);toast('Could not save: '+((e&&e.message)||'check your connection'),7000)}}
+async function push(){try{const{error}=await sb.from('user_data').upsert({user_id:user.id,data:D,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;return true}catch(e){console.error(e);toast('Could not save: '+((e&&e.message)||'check your connection'),7000);return false}}
 async function enter(ses){
  if(!ses){user=null;V={view:'auth'};render();return}
  user=ses.user;
@@ -164,10 +174,10 @@ function auth(){
 function setTheme(t){D.theme=t;document.documentElement.dataset.theme=t;const b=document.getElementById('tg');if(b){b.textContent=t==='light'?'🌙':'☀️';b.title=t==='light'?'Switch to dark mode':'Switch to light mode'}save()}
 setTheme(D.theme==='light'?'light':'dark');
 let lastTA=null;
-const FONTS={cute:"'DynaPuff'",clean:"'Quicksand'",hand:"'Caveat'",type:"'Special Elite'",elegant:"'Playfair Display'"},SIZES={s:.8,m:1,l:1.25,xl:1.6},BGS=['night','sunset','cotton','plain'];
+const FONTS={cute:"'DynaPuff'",clean:"'Quicksand'",hand:"'Caveat'",type:"'Special Elite'",elegant:"'Playfair Display'"},SIZES={s:.8,m:1,l:1.25,xl:1.6},SZ={s:.75,l:1.3,xl:1.8,xxl:2.4},BGS=['night','sunset','cotton','plain'];
 const ST=d=>Object.assign({font:'cute',size:'m',align:'center',front:'#fff7fc',back:'#ffe3f1',curtain:'red',mascot:'round',tk:'',sticker:'',shuffle:true,rev:false},(d&&d.st)||{});
-const fmt=t=>esc(t||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\[\[(pink|red|violet|green):(.+?)\]\]/g,'<span class="c-$1">$2</span>').replace(/\n/g,'<br>');
-const plain=t=>String(t).replace(/\[\[\w+:|\]\]|\*\*|__|==|\*/g,'');
+const fmt=t=>esc(t||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\[\[(pink|red|violet|green):(.+?)\]\]/g,'<span class="c-$1">$2</span>').replace(/\{\{f:(\w+)\|(.+?)\}\}/g,(m,f,t)=>`<span style="font-family:${FONTS[f]||FONTS.cute},sans-serif">${t}</span>`).replace(/\(\(s:(\w+)\|(.+?)\)\)/g,(m,k,t)=>`<span style="font-size:${SZ[k]||1}em">${t}</span>`).replace(/\n/g,'<br>');
+const plain=t=>String(t).replace(/\[\[\w+:|\]\]|\{\{f:\w+\||\}\}|\(\(s:\w+\||\)\)|\*\*|__|==|\*/g,'');
 function applyBg(){document.documentElement.dataset.bg=D.bg||'night'}
 function nextBg(){D.bg=BGS[(BGS.indexOf(D.bg||'night')+1)%4];applyBg();save();toast('Background: '+({night:'night sky',sunset:'sunset',cotton:'cotton candy',plain:'plain'})[D.bg])}
 function sndIcon(){const b=$('#snd');if(b)b.textContent=D.mute?'🔇':'🔊'}
@@ -240,15 +250,16 @@ function edit(){
  ${sel('size','Text size',[['s','Small'],['m','Medium'],['l','Large'],['xl','Extra large']])}
  ${sel('align','Alignment',[['left','Left'],['center','Center'],['right','Right']])}
  ${sel('curtain','Curtains',[['red','Red velvet'],['pink','Pink satin'],['night','Starry night'],['dots','Polka dots']])}
- ${sel('mascot','Mascot eyes',[['round','Round'],['sleepy','Sleepy'],['sparkle','Sparkly'],['cat','Cat ears']])}
+ <div class="lk wide">Mascot eyes<div class="mpick">${[['round','Round'],['sleepy','Sleepy'],['sparkle','Sparkly'],['cat','Cat ears']].map(([m,l])=>`<button class="mp ${st.mascot===m?'on':''}" data-act="sw" data-k="mascot" data-v="${m}" aria-label="${l} eyes"><span class="peek m-${m}">${eyes}</span>${l}</button>`).join('')}</div></div>
  ${sel('sticker','Card sticker',[['','None'],['⭐','⭐ Star'],['💖','💖 Heart'],['🌙','🌙 Moon'],['🍓','🍓 Strawberry'],['✨','✨ Sparkles'],['🎀','🎀 Bow']])}
  ${sw('front','Card color',pal)}${sw('back','Answer color',pal)}${sw('tk','Ticket color',['','#ffb3d9','#d4c1ff','#ffc2c8','#bfe9ff','#c9f7d5','#ffe9a8'])}
- </div><div class="row" style="margin-top:16px"><label class="chk"><input type="checkbox" data-st="shuffle" ${st.shuffle?'checked':''}> Shuffle cards</label><label class="chk"><input type="checkbox" data-st="rev" ${st.rev?'checked':''}> Start from the answer</label></div></div>
+ </div><div class="row" style="margin-top:16px"><label class="chk"><input type="checkbox" data-st="shuffle" ${st.shuffle?'checked':''}> Shuffle cards</label><label class="chk"><input type="checkbox" data-st="rev" ${st.rev?'checked':''}> Start from the answer</label><button class="btn ghost sm" data-act="resetst" style="margin-left:auto">Reset look</button></div></div>
  <div class="panel"><h3 style="margin-bottom:12px">Preview</h3><div id="pv" class="stage" style="margin:0"></div><p class="note">Tap a card's text box below to preview it. Tap the preview to open the curtains.</p></div>
- <div class="panel"><h3>Cards (${d.cards.length})</h3><div class="tb"><button data-fmt="**"><b>B</b></button><button data-fmt="*"><i>I</i></button><button data-fmt="__"><u>U</u></button><button data-fmt="==">🖍</button><button class="cd" data-col="pink" style="background:#e0408a" aria-label="Pink"></button><button class="cd" data-col="red" style="background:#d6192f" aria-label="Red"></button><button class="cd" data-col="violet" style="background:#7c4dff" aria-label="Violet"></button><button class="cd" data-col="green" style="background:#1f9d63" aria-label="Green"></button></div>
+ <div class="panel"><h3>Cards (${d.cards.length})</h3><div class="tb"><button data-fmt="**"><b>B</b></button><button data-fmt="*"><i>I</i></button><button data-fmt="__"><u>U</u></button><button data-fmt="==">🖍</button><button class="cd" data-col="pink" style="background:#e0408a" aria-label="Pink"></button><button class="cd" data-col="red" style="background:#d6192f" aria-label="Red"></button><button class="cd" data-col="violet" style="background:#7c4dff" aria-label="Violet"></button><button class="cd" data-col="green" style="background:#1f9d63" aria-label="Green"></button><select id="tf" aria-label="Font for selected text"><option value="">Font…</option><option value="cute">Cute bubbly</option><option value="clean">Clean modern</option><option value="hand">Handwriting</option><option value="type">Typewriter</option><option value="elegant">Elegant serif</option></select><select id="ts" aria-label="Size for selected text"><option value="">Size…</option><option value="s">Small</option><option value="l">Large</option><option value="xl">Extra large</option><option value="xxl">Huge</option></select></div>
  <div id="cl">${d.cards.map((c,i)=>`<div class="cc"><div class="ce"><textarea data-f="q" data-i="${i}" placeholder="Question">${esc(c.q)}</textarea><textarea data-f="a" data-i="${i}" placeholder="Answer">${esc(c.a)}</textarea><div class="cbtn"><button class="btn ghost sm" data-act="up" data-i="${i}" aria-label="Move up">▲</button><button class="btn ghost sm" data-act="down" data-i="${i}" aria-label="Move down">▼</button><button class="btn ghost sm" data-act="dup" data-i="${i}" aria-label="Duplicate">⧉</button><button class="btn ghost sm" data-act="rm" data-i="${i}" aria-label="Remove card">✕</button></div></div>
  <div class="imgs"><label class="btn ghost sm">📷 question<input type="file" accept="image/*" hidden data-img="img" data-i="${i}"></label>${c.img?`<img class="th" src="${c.img}" alt=""><button class="btn ghost sm" data-act="rmimg" data-k="img" data-i="${i}">remove</button>`:''}<label class="btn ghost sm">📷 answer<input type="file" accept="image/*" hidden data-img="img2" data-i="${i}"></label>${c.img2?`<img class="th" src="${c.img2}" alt=""><button class="btn ghost sm" data-act="rmimg" data-k="img2" data-i="${i}">remove</button>`:''}</div></div>`).join('')}</div><button class="btn" data-act="addc">+ Add card</button></div>
- <div class="panel"><h3>Bulk add</h3><p class="note" style="text-align:left">One card per line, written as <b>question :: answer</b></p><textarea id="bulk" rows="4" placeholder="Capital of France :: Paris"></textarea><button class="btn ghost sm" style="margin-top:10px" data-act="bulk">Add these cards</button></div>`;
+ <div class="panel"><h3>Bulk add</h3><p class="note" style="text-align:left">One card per line, written as <b>question :: answer</b></p><textarea id="bulk" rows="4" placeholder="Capital of France :: Paris"></textarea><button class="btn ghost sm" style="margin-top:10px" data-act="bulk">Add these cards</button></div>
+ <div class="savebar"><span class="note">Changes save as you go</span><button class="btn" data-act="savenow">Save</button><button class="btn ghost" data-act="home">Done</button></div>`;
  prev();
 }
 const pick=(el)=>el&&el.closest('[data-act]');
@@ -261,7 +272,9 @@ document.addEventListener('click',e=>{
  else if(a==='sw'){d.st=d.st||{};d.st[b.dataset.k]=b.dataset.v;save();edit()}
  else if(a==='up'||a==='down'){const i=+b.dataset.i,j=a==='up'?i-1:i+1;if(j>=0&&j<d.cards.length){[d.cards[i],d.cards[j]]=[d.cards[j],d.cards[i]];save();edit()}}
  else if(a==='dup'){d.cards.splice(+b.dataset.i+1,0,{...d.cards[+b.dataset.i],id:uid()});save();edit()}
- else if(a==='rmimg'){delete d.cards[+b.dataset.i][b.dataset.k];save();edit()}else if(a==='guest'){V={view:'home'};render()}else if(a==='login'){V={view:'auth'};render()}else if(a==='logout'){sb.auth.signOut().then(()=>location.reload())}
+ else if(a==='rmimg'){delete d.cards[+b.dataset.i][b.dataset.k];save();edit()}
+ else if(a==='resetst'){d.st={};save();edit()}
+ else if(a==='savenow'){(async()=>{let ok=true;if(user){clearTimeout(timer);ok=await push()}else save();if(ok)toast('Saved ✓')})()}else if(a==='guest'){V={view:'home'};render()}else if(a==='login'){V={view:'auth'};render()}else if(a==='logout'){sb.auth.signOut().then(()=>location.reload())}
  else if(a==='theme'){setTheme(D.theme==='light'?'dark':'light')}
  else if(a==='study'){V={view:'study',id:b.dataset.id};sess=null;render()}
  else if(a==='quiz'){V={view:'quiz',id:b.dataset.id};render()}
@@ -298,12 +311,13 @@ document.addEventListener('mousemove',e=>{
 });
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.f){lastTA=t;V.pi=+t.dataset.i;prev()}});
 document.addEventListener('mousedown',e=>{if(e.target.closest('.tb'))e.preventDefault()});
-document.addEventListener('click',e=>{const b=e.target.closest('.tb button');if(!b)return;
- if(!lastTA||!document.body.contains(lastTA)){toast('Tap a card text box first');return}
- const s=lastTA.selectionStart,en=lastTA.selectionEnd,v=lastTA.value,x=v.slice(s,en)||'text',[o,c]=b.dataset.col?['[['+b.dataset.col+':',']]']:[b.dataset.fmt,b.dataset.fmt];
- lastTA.value=v.slice(0,s)+o+x+c+v.slice(en);lastTA.dispatchEvent(new Event('input',{bubbles:true}));lastTA.focus();lastTA.setSelectionRange(s+o.length,s+o.length+x.length)});
+function wrap(o,c){if(!lastTA||!document.body.contains(lastTA)){toast('Tap a card text box first');return}
+ const s=lastTA.selectionStart,en=lastTA.selectionEnd,v=lastTA.value,x=v.slice(s,en)||'text';
+ lastTA.value=v.slice(0,s)+o+x+c+v.slice(en);lastTA.dispatchEvent(new Event('input',{bubbles:true}));lastTA.focus();lastTA.setSelectionRange(s+o.length,s+o.length+x.length)}
+document.addEventListener('click',e=>{const b=e.target.closest('.tb button');if(!b)return;b.dataset.col?wrap('[['+b.dataset.col+':',']]'):wrap(b.dataset.fmt,b.dataset.fmt)});
 document.addEventListener('change',e=>{
  const t=e.target,d=V.view==='edit'?deck():null;if(!d)return;
+ if(t.id==='tf'||t.id==='ts'){if(t.value){t.id==='tf'?wrap('{{f:'+t.value+'|','}}'):wrap('((s:'+t.value+'|','))')}t.value='';return}
  if(t.dataset.st){d.st=d.st||{};d.st[t.dataset.st]=t.type==='checkbox'?t.checked:t.value;save();prev()}
  else if(t.dataset.img&&t.files[0]){const i=+t.dataset.i,k=t.dataset.img,im=new Image(),u=URL.createObjectURL(t.files[0]);
   im.onload=()=>{const sc=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);d.cards[i][k]=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(u);save();edit()};im.src=u}
